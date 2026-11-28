@@ -1,12 +1,26 @@
 import type { RefObject } from "react";
 import type { CalculationResult } from "@/lib/calculator";
 import LineLogoIcon from "./line-logo";
+import PayPayLogoIcon from "./paypay-logo";
 
 type Props = {
   result: CalculationResult;
   resultRef: RefObject<HTMLDivElement | null>;
   onLineShare: () => void;
 };
+
+function PayPaySendButton({ amount }: { amount: number }) {
+  return (
+    <a
+      href={`paypay://send?amount=${amount}&currency=JPY`}
+      className="inline-flex items-center gap-1 px-3.5 py-2 bg-[#FF0033] hover:bg-[#e6002e] text-white text-sm font-bold rounded-lg shadow transition-colors shrink-0"
+      aria-label={`PayPayで${amount.toLocaleString()}円を送る`}
+    >
+      <PayPayLogoIcon />
+      <span>で送る</span>
+    </a>
+  );
+}
 
 export default function CalculationResult({ result, resultRef, onLineShare }: Props) {
   const hasStandardParticipants = result.standardParticipantCount > 0;
@@ -19,25 +33,31 @@ export default function CalculationResult({ result, resultRef, onLineShare }: Pr
             1人あたりの支払額
           </span>
         </div>
-        <div className="space-y-3 max-w-md mx-auto">
+        <div className="space-y-3 max-w-lg mx-auto">
           {hasStandardParticipants && (
-            <div className="flex justify-between items-center bg-white/20 px-4 py-3 rounded-xl">
-              <span className="text-lg sm:text-xl font-bold">割引対象者以外</span>
-              <span className="text-3xl sm:text-4xl font-extrabold tracking-tight">
-                {result.standardCostPerPersonCeil.toLocaleString()}
-                <span className="text-xl sm:text-2xl font-bold ml-1">円</span>
-              </span>
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-sky-50 px-4 py-3 rounded-xl gap-3">
+              <span className="text-lg sm:text-xl font-bold text-[#38BDF8]">割引対象者以外</span>
+              <div className="flex items-center justify-end w-full sm:w-auto gap-4">
+                <span className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#38BDF8]">
+                  {result.standardCostPerPersonCeil.toLocaleString()}
+                  <span className="text-xl sm:text-2xl font-bold ml-1">円</span>
+                </span>
+                <PayPaySendButton amount={result.standardCostPerPersonCeil} />
+              </div>
             </div>
           )}
           {result.discountedParticipantCosts.map((participant, index) => (
-            <div key={index} className="flex justify-between items-center bg-white/10 px-4 py-2.5 rounded-xl">
-              <span className="text-xs sm:text-sm font-medium opacity-90">
+            <div key={index} className="flex flex-col sm:flex-row sm:justify-between sm:items-center bg-sky-50 px-4 py-2.5 rounded-xl gap-2">
+              <span className="text-xs sm:text-sm font-medium text-[#38BDF8]">
                 割引対象者 {index + 1}（{participant.discountApplied ? `${participant.discountRate}%割引` : "1人のため割引なし"}）
               </span>
-              <span className="text-xl sm:text-2xl font-bold tracking-tight">
-                {participant.amountCeil.toLocaleString()}
-                <span className="text-base font-semibold ml-1">円</span>
-              </span>
+              <div className="flex items-center justify-end w-full sm:w-auto gap-4">
+                <span className="text-xl sm:text-2xl font-bold tracking-tight text-[#38BDF8]">
+                  {participant.amountCeil.toLocaleString()}
+                  <span className="text-base font-semibold ml-1">円</span>
+                </span>
+                <PayPaySendButton amount={participant.amountCeil} />
+              </div>
             </div>
           ))}
           {!hasStandardParticipants && result.discountedParticipantCosts.length === 0 && (
