@@ -10,15 +10,32 @@ type Props = {
 };
 
 function PayPaySendButton({ amount }: { amount: number }) {
+  const copyAmount = () => {
+    if (!navigator.clipboard?.writeText) {
+      console.error("Clipboard API is not available.");
+      window.alert("金額をコピーできませんでした。");
+      return;
+    }
+
+    void navigator.clipboard.writeText(String(amount)).catch((error: unknown) => {
+      console.error("Failed to copy the PayPay amount.", error);
+      window.alert("金額をコピーできませんでした。");
+    });
+  };
+
   return (
-    <a
-      href={`paypay://send?amount=${amount}&currency=JPY`}
-      className="inline-flex items-center gap-1 px-3.5 py-2 bg-[#FF0033] hover:bg-[#e6002e] text-white text-sm font-bold rounded-lg shadow transition-colors shrink-0"
-      aria-label={`PayPayで${amount.toLocaleString()}円を送る`}
-    >
-      <PayPayLogoIcon />
-      <span>で送る</span>
-    </a>
+    <div className="flex flex-col items-center shrink-0">
+      <a
+        href="paypay://"
+        onClick={copyAmount}
+        className="inline-flex items-center gap-1 px-3.5 py-2 bg-[#FF0033] hover:bg-[#e6002e] text-white text-sm font-bold rounded-lg shadow transition-colors"
+        aria-label={`PayPayで${amount.toLocaleString()}円を送る`}
+      >
+        <PayPayLogoIcon />
+        <span>で送る</span>
+      </a>
+      <span className="mt-1 text-[10px] text-gray-500">* クリップボードに金額をコピーします</span>
+    </div>
   );
 }
 
